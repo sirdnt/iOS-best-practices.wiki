@@ -325,3 +325,111 @@ for airportName in airports.values {
 ```
 * use the sort() method on the dictionary's keys or values property to iterate over the keys or values in a specific order.
 
+### Functions
+In Swift, every function has a type that contains the function's parameter types and return type. 
+```swift
+func sayHello(personName: String) -> String {
+   let greeting = "Hello, " + personName + "!"
+   return greeting
+}
+print(sayHello(personName: "David"))
+
+// multiple input params
+func rangeLength(start: Int, end: Int) -> Int {
+   return end - start
+}
+print(rangeLength(start: 2, end: 7)) // prints "5"
+
+//without params
+func sayHelloWorld() -> String {
+   return "Hello, world"
+}
+
+//without return value
+func sayHi(name: String) {
+   print("Hi, \(name)!")
+}
+// actually it does return a special type Void
+
+//multiple return value
+func minMax(array: [Int]) -> (min: Int, max: Int) {
+   var currMin = array[0]
+   var currMax = array[0]
+   for value in array[1..<array.count] {
+      if value < currMin {
+        currMin = value
+      } else if value > currMax {
+         currMax = value
+      }
+   }
+   return (currMin, currMax) 
+}
+//The minMax function returns a tuple containing two Int values
+//The values are labeled min and max, to facilitate easy access when querying the function's return value.
+let bounds = minMax(array: [4, -4, 1, 88, 7, 42])
+print("min is \(bounds.min) and max is \(bounds.max)")// prints "min is -4 and max is 88"
+```
+#### External Parameter Names
+```swift
+func someFunc(externalName localName: Int) {
+    // function can use localName
+}
+```
+Example:
+```swift
+func sayHello(to p1: String, and p2: String) -> String {
+   return "Hello \(p1) and \(p2)!"
+}
+print(sayHello(to: "Tom", and: "Jerry"))
+// prints "Hello Tom and Jerry!"
+```
+#### Default parameter value
+```swift
+func someFunction(p1: Int = 12) {
+   // the default value of p1 is 12
+}
+someFunction(p1: 6) // p1 is 6
+someFunction() // p1 is 12
+```
+#### Variadic Parameters
+Variadic parameters indicate that the number of input values of a specified type passed to the parameter can vary.
+```swift
+func arithmeticMean(numbers: Double...) -> Double {
+   var total: Double = 0
+   for number in numbers {
+     total += number
+   }
+   return (total / Double(numbers.count))
+}
+```
+Note: **One variadic parameter is allowed per function**. The variadic parameter must always be the last parameter in the list, to ensure clarity when calling the function with multiple parameters.
+
+#### In-Out Parameters
+* Function parameters are constants by default.
+* If we want a function to modify a parameter's value, and we want those changes to persist after the function call has 
+ended, define that parameter as an in-out parameter instead.
+* An in-out parameter cannot be assigned a default value. A variadic parameter cannot be marked as inout.
+```swift
+func swapInts(a: inout  Int, b: inout  Int) {
+   let tempA = a
+   a = b
+   b = tempA
+}
+var someInt = 3
+var anotherInt = 107
+swapInts(a: &someInt, b: &anotherInt)
+//An ampersand (&) that is inserted directly before a variable's name when it's passed as an argument to an inout parameter, indicates that the variable can be modified by the function
+```
+
+### Closures
+* A Closure is a self-contained block of functionality that can be passed around and used in our code.
+* Closure expression syntax can use constant parameters, variable parameters, and inout parameters, but default values cannot be used. Variadic parameters can be used if you name them and make sure that it's placed last in the parameter list.
+
+#### Closure expressions
+`{ (parameters) -> return type in
+   statements
+}`
+
+Sample usage:
+
+
