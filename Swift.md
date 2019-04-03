@@ -430,6 +430,352 @@ swapInts(a: &someInt, b: &anotherInt)
    statements
 }`
 
-Sample usage:
+Sample usage: **sorted**()
+```swift
+//how a func work with
+func backwards(s1: String, s2: String) -> Bool {
+   return s1 > s2
+}
+let names = ["Cc", "Aa", "Ee", "Bb", "Dd"]
+var reversed = names.sorted(by: backwards)
 
+//how a closure work with
+let names = ["Cc", "Aa", "Ee", "Bb", "Dd"]
+var reversed = names.sorted(by: { (s1: String, s2: String) -> Bool in
+   return s1 > s2
+})
+//or in a shorthand
+reversed = names.sorted(by: { s1, s2 in return s1 > s2 } )
+//Single-expression closures can implicitly return the result of their single expression
+reversed = names.sorted(by: { s1, s2 in s1 > s2 } )
 
+//Shorthand Argument Names
+//These argument names can be used to refer to the values of the closure's arguments, with the names $0, $1, $2, and so on.
+reversed = names.sorted(by: { $0 > $1 } )
+
+//There's actually an even shorter way to write the closure expression above.
+reversed = names.sorted(by: >)
+
+```
+
+### Tuples
+Tuples group multiple values into a single, compound value. The values within a tuple can be of any type and do not have to share a common type.
+```swift
+//this tuple is of type (Int, String).
+let error = (404, "Not Found")
+
+// access tuple
+let error = (404, "Not Found")
+let (statusCode, statusMessage) = error
+print("The status code is \(statusCode)")
+print("The status message is \(statusMessage)")
+
+//or
+print("The status code is \(error.0)")
+print("The status message is \(error.1)")
+
+//When you define a tuple, we have the opportunity to name its individual elements.
+//We can then use the element names to access the values of those elements:
+let http200Status = (statusCode: 200, description: "OK")
+print("The status code is \(http200Status.statusCode)")
+print("The status message is \(http200Status.description)")
+```
+
+### Enumerations
+```swift
+enum Compass {
+  case North
+  case South
+  case East
+  case West
+}
+
+// Multiple member values can appear on a single line
+enum Planet {
+  case Mercury, Venus, Earth, Mars, Jupiter
+}
+
+var direction = Compass.West
+```
+
+### Class & Structure
+```swift
+struct Resolution {
+   var width = 0
+   var height = 0
+}
+
+class VideoMode { 
+   var resolution = Resolution()
+   var interlaced = false
+   var frameRate = 0.0
+}
+var aVideoMode = VideoMode()
+var aResolution = Resolution()
+//accessing property
+print("The width is \(aResolution.width)")
+print(aVideoMode.resolution.width)
+
+//assign property
+aVideoMode.resolution.width = 1280
+
+//All structures have an automatically-generated memberwise initializer
+let vga = Resolution(width: 640, height: 480)
+
+```
+#### Structures are Value Types
+```swift
+let hd = Resolution(width: 1920, height: 1080)
+var cinema = hd
+// hd and cinema now have the same width and height, behind the scenes they are two completely different instances.
+cinema.width = 2048
+print("hd is still \(hd.width) pixels wide") // prints "hd is still 1920 pixels wide"
+//The same behavior is true of enumerations.
+```
+
+#### Class are reference types
+```swift
+let tenEighty = VideoMode()
+tenEighty.resolution = hd
+tenEighty.interlaced = true
+
+let alsoTenEighty = tenEighty
+alsoTenEighty.interlaced = false
+// tenEighty and alsoTenEighty refer to the same VideoMode instance
+```
+**Identity Operators**
+You may need to determine whether two constants or variables refer to the same instance of a class. To accomplish this, Swift provides the following identity operators:
+**Identical to (===)**
+**Not identical to (!==)**
+```swift
+if tenEighty === alsoTenEighty {
+ print("Same")
+}
+```
+#### When use struct
+1. The structure's primary purpose is to encapsulate a few relatively simple data values.
+2. It is reasonable to expect that the encapsulated values will be copied rather than referenced when you assign or pass around an instance of that structure.
+3. Any properties stored by the structure are themselves value types, which you would also expect to be copied, as opposed to being referenced.
+4. It is not necessary for the structure to inherit properties or behavior from another existing type.
+_Swift's **String**, **Array**, and **Dictionary** types are implemented as structures._
+
+### Property
+#### const Properties
+```swift
+let height:Int 
+```
+#### Lazy Stored Properties  
+A lazy stored property's initial value is not calculated until the first time it is used.
+```swift
+lazy var importer = DataImporter()
+```
+Lazy properties are useful when a property's initial value is dependent on outside factors, the values of which are not known until after an instance's initialization is complete; or when the initial value for a property requires complex or computationally expensive setup that should not be performed unless or until it is needed.  
+You must always declare a lazy property as a variable, using the var keyword, because its initial value might not be retrieved until after the completion of instance initialization. Constant properties must always have a value before initialization completes, and therefore cannot be declared as lazy.  
+
+#### Computed Properties
+```swift
+struct Point {
+   var x = 0.0, y = 0.0
+}
+struct Shape {
+   var origin = Point()   
+   var center: Point {
+     get {
+       return Point(x: origin.x/2 , y: origin.y/2)
+     }
+     set(newCenter) {
+       origin.x = newCenter.x/2
+       origin.y = newCenter.y/2
+     }
+     //or other shorthand set
+     set {
+      origin.x = newValue.x/2
+      origin.y = newValue.y/2
+     }
+   }
+}
+```
+#### Property Observers
+```swift
+class StepCounter {
+ var totalSteps: Int = 0 {
+   willSet(newSteps) {
+     print("About to set totalSteps to \(newSteps)")
+   }
+   didSet {
+     if totalSteps > oldValue  {
+       print("Added \(totalSteps - oldValue) steps")
+     }
+   }
+ }
+}
+```
+#### Type Properties
+```swift
+class SomeClass {
+   static var storedProp = "Some value."
+   static var computedProp: Int {
+      return 42
+   }
+}
+print(SomeClass.storedProp) 
+```
+
+### Method
+Methods are functions that are associated with a particular type. Classes, structures, and enumerations can all define instance methods.  
+Instance methods are functions that belong to instances of a particular class, structure, or enumeration. Instance methods have exactly the same syntax as functions:  
+* The self Property
+```swift
+func increment() {
+   self.count+=1
+}
+```
+* Modifying Value Types
+Structures and enumerations are value types. By default, the properties of a value type cannot be modified from within its instance methods.  
+The mutating keyword is added to the method's definition so it can modify its properties.  
+You cannot call a mutating method on a constant of structure type, because its properties cannot be changed.  
+```swift
+struct Point {
+   var x = 0.0, y = 0.0
+   mutating func moveByX(dX: Double, dY: Double) {
+     x += dX
+     y += dY
+   }
+}
+```
+* Type Methods
+```swift
+class SomeClass {
+   static func someTypeMethod() {
+      // type method implementation goes here
+   }
+}
+SomeClass.someTypeMethod()
+```
+
+### Subscripts
+```swift
+struct TimesTable {
+   let multiplier: Int
+   subscript(index: Int) -> Int {
+      return multiplier * index
+   }
+}
+let threeTimesTable = TimesTable(multiplier: 3)
+print(threeTimesTable[5]) // prints "15"
+```
+sample
+```swift
+struct Matrix {
+  let rows: Int, columns: Int
+  var grid: [Double]
+  init(rows: Int, columns: Int) {
+     self.rows = rows
+     self.columns = columns
+     grid = Array(repeating: 0.0, count: rows * columns)
+  }
+  subscript(row: Int, column: Int) -> Double {
+     get {
+        return grid[(row * columns) + column]
+     }
+     set {
+        grid[(row * columns) + column] = newValue
+     }
+  }
+}
+
+//construct a matrix
+var matrix = Matrix(rows: 2, columns: 2)
+
+//usage subscripts
+matrix[0, 1] = 1.5
+matrix[1, 0] = 3.2
+```
+
+### Inheritance
+```swift
+class Vehicle {
+  var currentSpeed = 0.0
+  var desc: String {
+    return "traveling at \(currentSpeed) mph"
+  }
+  func makeNoise() {
+    // do nothing
+  }
+}
+
+class Bicycle: Vehicle {
+   var hasBasket = false
+}
+```
+* Overriding
+```swift
+class Train: Vehicle {
+   override func makeNoise() {
+     print("Choo Choo")
+   }
+}
+```
+Prevent a method, property, or subscript override by marking it as final  
+You can mark an entire class as final by placing the final modifier before the class keyword in its class definition (final class).
+
+### Initialization
+#### In its simplest form,
+```swift
+struct Fahrenheit {
+   var temp: Double
+   init() {
+     temp = 32.0
+   }
+}
+var f = Fahrenheit()
+```
+#### initialize with params
+```swift
+struct Celsius {
+  var tempInCelsius: Double
+  init(fromFahrenheit fahrenheit: Double) {
+    tempInCelsius = (fahrenheit - 32.0) / 1.8
+  }
+  init(fromKelvin kelvin: Double) {
+    tempInCelsius = kelvin - 273.15
+  }
+}
+let boilingPoint = Celsius(fromFahrenheit: 212.0)
+let freezingPoint = Celsius(fromKelvin: 273.15)
+```
+When you assign a default value to a stored property, or set its initial value within an initializer, the value of that property is set directly, without calling any property observers.  
+
+#### Initializers
+In the case of structure types that have no defined custom initializers, Swift automatically provides a memberwise initializer  
+```swift
+struct Size {
+  var width = 0.0, height = 0.0
+}
+let twoByTwo = Size(width: 2.0, height: 2.0)
+```
+#### Required Initializers
+Write the required modifier before the definition of a class initializer to indicate that every subclass of the class must implement that initializer:
+```swift
+class SomeClass {
+   required init() {
+     // initializer implementation goes here
+   }
+}
+```
+You must also insert the required modifier before every subclass implementation of a required initializer.  
+```swift
+class SomeSubclass: SomeClass {
+   required init() {
+     // subclass implementation goes here
+   }
+}
+```
+
+### Deinitialization
+A deinitializer is called immediately before a class instance is deallocated, and is useful when you work with your own resources.
+```swift
+deinit {
+   // perform the deinitialization
+}
+```
